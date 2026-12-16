@@ -84,16 +84,16 @@ function boxes(host, cards, flat) {
 function setSize(o, w, h, d) { o.a.style.width = w + 'px'; o.a.style.height = h + 'px'; o.a.style.fontSize = w * .116 + 'px'; const [f, s, t] = o.a.children; f.style.transform = `translateZ(${d / 2}px)`; if (s) { s.style.cssText = `width:${d}px;left:${w - d / 2}px;transform:rotateY(90deg)`; t.style.cssText = `height:${d}px;top:${-d / 2}px;transform:rotateX(90deg)`; } }
 const focused = a => document.activeElement === a && a.matches(':focus-visible');
 
-/* 1. shop: boxes drop onto two shelves that start at topic 1 and slide in opposite directions; the one under the cursor comes forward */
+/* 1. shop: boxes drop onto two shelves that slide in opposite directions; the one under the cursor comes forward */
 function shop(host, list) {
   const cards = prepare(list), head = host.querySelector('header'), planks = [0, 1].map(() => { const p = document.createElement('div'); p.className = 'plank'; host.append(p); return p; }), items = boxes(host, cards, false);
   return run(host, cards, (S, t, dt) => {
-    const W = host.clientWidth, H = host.clientHeight, top = head.offsetHeight + head.offsetTop + 14, bh = clamp((H - top - 62 - 46) / 2, 120, 250), gap = bh * .98, half = Math.ceil(items.length / 2), tot = half * gap, first = tot > W ? (tot - W) / 2 - gap / 2 + W * .05 : 0, still = calm.matches; if (S.drag === null && !still) S.x += dt * 14;
+    const W = host.clientWidth, H = host.clientHeight, top = head.offsetHeight + head.offsetTop + 14, bh = clamp((H - top - 62 - 46) / 2, 120, 250), gap = bh * .98, half = Math.ceil(items.length / 2), tot = half * gap, still = calm.matches; if (S.drag === null && !still) S.x += dt * 14;
     const base = r => top + (r + 1) * (bh + 46) - 12; planks.forEach((p, r) => { p.style.top = base(r) + 'px'; });
     items.forEach((o, n) => {
       const r = n % 2, k = (n - r) / 2, q = rng(n + 9), w = bh * (.7 + .12 * q()), h = bh * (.84 + .16 * q()); if (o.size !== bh) { setSize(o, w, h, bh * .26); o.size = bh; }
       const key = focused(o.a); if (key) { const want = W / 2 - w / 2, here = o.px ?? want; S.x += (r ? -1 : 1) * (want - here) * Math.min(1, dt * 5); S.v = 0; }
-      let p = k * gap + (r ? -S.x : S.x) + (r ? gap / 2 : 0) + first; p = ((p + gap) % tot + tot) % tot - gap; const px = tot > W ? p - (tot - W) / 2 + gap / 2 : p + (W - tot) / 2 + gap / 2; o.px = px;
+      let p = k * gap + (r ? -S.x : S.x) + (r ? gap / 2 : 0); p = ((p + gap) % tot + tot) % tot - gap; const px = tot > W ? p - (tot - W) / 2 + gap / 2 : p + (W - tot) / 2 + gap / 2; o.px = px;
       const drop = still ? 0 : (1 - clamp((t - n * .05) / .7, 0, 1)) ** 3 * -H, near = Math.hypot(S.mouse[0] - px - w / 2, S.mouse[1] - base(r) + h / 2) < w * .62 && S.drag === null && matchMedia('(hover:hover)').matches; o.h += ((near || key ? 1 : 0) - o.h) * Math.min(1, dt * 9);
       const ry = lerp(clamp((W / 2 - px - w / 2) / W * 54, -30, 30), clamp((S.mouse[0] - px - w / 2) * .12, -14, 14), o.h);
       o.a.style.transform = `translate3d(${px}px,${base(r) - h + drop - o.h * 14}px,${o.h * 110}px) rotateY(${ry - (1 - o.h) * 9}deg)`; o.a.style.zIndex = o.h > .3 ? 3 : 1; o.a.style.visibility = !key && (px < -w * 2 || px > W + w) ? 'hidden' : '';
