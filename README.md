@@ -6,7 +6,7 @@ An interactive website for MATH 461, Fundamentals of Machine Learning. It teache
 |---|---|
 | Student | Sidra-tul-Muntaha, BSM-23-02, BS Mathematics, Semester VII |
 | Course | MATH 461, Prof. Dr. Imran Javaid, CASPAM, Bahauddin Zakariya University, Multan |
-| Website | https://sidra-tul-muntaha2401.github.io/Machine_Learning/ |
+| Website | https://machinelearning-va2u.vercel.app/ |
 | Repository | https://github.com/Sidra-Tul-Muntaha2401/Machine_Learning |
 
 Two stories run through the site. **ShopSense** is an invented shop that wants to understand its customers. The **649 students** are real, and the question there is who needs help before it is too late.
@@ -36,7 +36,7 @@ The bar has four tabs: Learn, Experiment, Apply and About. Python and the assess
 |---|---|
 | Homepage: title and topics | `#home` |
 | Student details | `#about` |
-| Purpose and learning objectives | [below](#purpose-and-learning-objectives) |
+| Purpose and learning objectives | `#sources` |
 | ML and mathematical foundations | `#foundations` |
 | Data laboratory | `#data-lab` |
 | Supervised learning | `#supervised` |
@@ -53,8 +53,8 @@ The bar has four tabs: Learn, Experiment, Apply and About. Python and the assess
 | Dataset repository | `#datasets` |
 | Assessment centre | `#practice` |
 | Semester project | `#project` |
-| References | [below](#references) |
-| AI-use declaration | [below](#ai-use-and-original-contribution) |
+| References | `#sources` |
+| AI-use declaration | `#sources` |
 
 | Deliverable | Required | On the site |
 |---|---|---|
