@@ -1,0 +1,21 @@
+{
+  "name": "machine-learning",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Interactive website for MATH 461, Fundamentals of Machine Learning",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1",
+    "papaparse": "^5.7.2",
+    "plotly.js-basic-dist-min": "^4.3.1",
+    "three": "^0.187.0",
+    "playwright-core": "^1.66.0"
+  }
+}
