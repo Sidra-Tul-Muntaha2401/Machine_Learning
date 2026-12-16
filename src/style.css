@@ -128,3 +128,4 @@ footer a { color: #fff; } .js .plain-start { visibility: hidden; } .plain-start 
 .sheet > .train.done, .sheet section > .train.done { display: none; } .sheet .train { min-height: 0; margin-top: 0; }
 .hero-copy .by { margin-top: .7rem; } .to-purpose { background: none; border: 0; padding: .3rem 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; } .purpose h2 { scroll-margin-top: 7rem; outline: 0; }
 @media (max-width: 900px) { .hero-copy { row-gap: 12px; } .hero-copy .by { margin: 0; } .hero-copy .btn { font-size: 1rem; padding-inline: 1.05em; } }
+@media (max-width: 900px) and (max-height: 640px) { .hero-copy { bottom: 2.5vh; row-gap: 8px; } .hero-copy p { font-size: 1rem; line-height: 1.4; } }
