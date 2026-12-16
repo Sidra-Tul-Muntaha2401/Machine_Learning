@@ -53,7 +53,7 @@ function makeBench(topic) {
   function start() { if (over) { s = L.init(p); steps = 0; over = false; } play.textContent = 'Pause'; busy(() => { timer = setTimeout(beat, 20); }); }
   function replay() { const done = steps, was = over, run = !!timer; stop(); s = L.init(p); steps = 0; over = false; while (!over && (was || steps < done)) one(); draw(); if (run && !over) start(); else play.textContent = over ? 'Play again' : 'Play'; }  // keep the progress when a control moves
   const params = $('.params', box);
-  params.innerHTML = L.params.map(d => d.options ? `<label>${esc(d.label)}<select data-p="${d.id}">${d.options.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : `<label>${esc(d.label)}<output>${d.fmt ? d.fmt(d.value) : d.value}</output><input type="range" data-p="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.value}"></label>`).join('');
+  params.innerHTML = L.params.map(d => d.options ? `<label>${esc(d.label)}<select data-p="${d.id}">${d.options.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : `<label>${esc(d.label)}<output>${d.fmt ? d.fmt(d.value) : d.value}</output><input type="range" aria-label="${esc(d.label)}" data-p="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.value}"></label>`).join('');
   const setP = (id, v) => { const d = L.params.find(x => x.id === id), i = $(`[data-p="${id}"]`, params); p[id] = v; i.value = v; const o = i.parentElement.querySelector('output'); if (o) o.textContent = d.fmt ? d.fmt(v) : v; };
   for (const d of L.params) { setP(d.id, d.value); const i = $(`[data-p="${d.id}"]`, params); i.addEventListener('input', () => { setP(d.id, d.options ? i.value : +i.value); if (d.fresh) { stop(); s = L.init(p); steps = 0; over = false; draw(); } else if (!L.heavy || d.options) busy(replay); }); if (L.heavy) i.addEventListener('change', () => busy(replay)); }
   const look = () => cloud.view(flat ? (L.flat === 'top' ? { az: 0, el: Math.PI / 2, fov: 4, zoom: 1.14, oy: 0 } : { az: 0, el: 0, fov: 4, zoom: 1.14, oy: 0 }) : home);
@@ -112,7 +112,7 @@ const SHOPLAB = { validation: 'validation', knn: 'knn', linear: 'linear', logist
 const CARDS = [...TOPICS.map((t, i) => ({ id: t.id, n: i + 1, title: t.title, art: ART[t.id], color: CHAPTERS[t.ch].card, accent: CHAPTERS[t.ch].accent, lab: !!SHOPLAB[t.id] })), { id: 'shopsense', n: '', title: 'ShopSense: compare, then decide', art: 'bars', color: '#A78BFF', accent: '#FFE04A' }];
 const play = (page, how, cards) => { const e = STAGE[how]($('.show', page), cards); leave.push(() => e.stop()); };
 function homePage() {
-  const page = el('div', 'home'); page.innerHTML = '<section class="show shop" aria-label="Topics on two shelves. Drag sideways, or use the arrow keys."><header><h1>Machine Learning</h1></header></section>';
+  const page = el('div', 'home'); page.innerHTML = '<section class="show shop" aria-label="Topics on two shelves. Drag sideways, or use the arrow keys."><header><h1>Machine Learning</h1><p>Drag the shelves or pick a box.</p></header></section>';
   return { page, color: '#FFC7DD', title: 'Machine Learning', ready() { play(page, 'shop', CARDS); } };
 }
 const score = t => { const a = (answered[t.id] || []).filter(v => v === true).length; return a ? `<small>${a} of 5 correct</small>` : ''; };
@@ -147,16 +147,16 @@ function practicePage() {
     const best = store.get('best', null); if (best) paper.append(el('p', 'best', `Your best score so far: ${best}%`));
     $('form', paper).onsubmit = e => { e.preventDefault(); const ch = $$('input[type=checkbox]:checked', paper).map(i => +i.value); if (!ch.length) { $('.err', paper).textContent = 'Choose at least one chapter to start.'; return; } const all = TOPICS.filter(t => ch.includes(t.ch)).flatMap(t => t.quiz.map((q, i) => ({ t, q, i }))); run(shuffled(all, Date.now() >>> 0).slice(0, +$('input[name=n]:checked', paper).value)); };
   }
-  function run(list) {
+  function run(list, retry) {
     let k = 0; const res = []; const next = () => {
-      if (k === list.length) return finish(list, res); const { t, q, i } = list[k]; paper.innerHTML = `<div class="meter" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${k}"><i style="width:${100 * k / list.length}%"></i></div><p class="count">Question ${k + 1} of ${list.length}, from ${esc(t.title)}</p>`;
+      if (k === list.length) return finish(list, res, retry); const { t, q, i } = list[k]; paper.innerHTML = `<div class="meter" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${k}"><i style="width:${100 * k / list.length}%"></i></div><p class="count">Question ${k + 1} of ${list.length}, from ${esc(t.title)}</p>`;
       const b = el('button', 'go', k + 1 < list.length ? 'Next question' : 'See your result'); b.hidden = true; b.onclick = () => { k++; next(); }; paper.append(question(q, (Date.now() >>> 0) + k, ok => { res.push(ok); (answered[t.id] ||= Array(5).fill(null))[i] = ok; store.set('answers', answered); b.hidden = false; b.focus({ preventScroll: true }); }), b);
     }; next();
   }
-  function finish(list, res) {
-    const right = res.filter(Boolean).length, pc = Math.round(100 * right / list.length), miss = list.filter((_, i) => !res[i]), topics = [...new Set(miss.map(m => m.t))]; store.set('best', Math.max(pc, store.get('best', 0) ?? 0));
+  function finish(list, res, retry) {
+    const right = res.filter(Boolean).length, pc = Math.round(100 * right / list.length), miss = list.filter((_, i) => !res[i]), topics = [...new Set(miss.map(m => m.t))]; if (!retry) store.set('best', Math.max(pc, store.get('best', 0) ?? 0));
     paper.innerHTML = `<h2>${right} of ${list.length} correct</h2>${topics.length ? `<p>Revisit these topics:</p><ul class="again">${topics.map(t => `<li style="--c:${CHAPTERS[t.ch].color}"><a href="#${t.id}">${esc(t.title)}</a></li>`).join('')}</ul>` : '<p>Nothing to revisit. Try more questions or another chapter.</p>'}`;
-    if (miss.length) { const b = el('button', 'go', 'Retry the ones you missed'); b.onclick = () => run(miss); paper.append(b); } const a = el('button', '', 'Choose new questions'); a.onclick = setup; paper.append(a);
+    if (miss.length) { const b = el('button', 'go', 'Retry the ones you missed'); b.onclick = () => run(miss, true); paper.append(b); } const a = el('button', '', 'Choose new questions'); a.onclick = setup; paper.append(a);
   }
   const sums = $('.sums', page); let pick = 0, seed = 1 + Date.now() % 1e6, right = 0, tried = 0;
   function exercise() {
@@ -175,14 +175,14 @@ const SECTIONS = window.SECTIONS = [
   ['Apply', [['project', 'Semester project', 'The student early-warning system, end to end'], ['tools', 'Digital artifact gallery', 'Working tools you can use now'], ['applications', 'Real-world applications', 'Where each method earns its place'], ['datasets', 'Dataset repository', 'Sources, licences and downloads']]]
 ];
 /* the tab that a page belongs to */
-const tabOf = id => id === 'home' || id === 'about' ? id : TOPICS.some(t => t.id === id) ? 'learn' : (SECTIONS.find(g => g[1].some(x => x[0] === id))?.[0] || (['spam', 'demand', 'segments', 'reduce'].includes(id) ? 'Apply' : id)).toLowerCase();
+const tabOf = id => id === 'home' || id === 'about' ? id : id === 'sources' ? 'about' : TOPICS.some(t => t.id === id) ? 'learn' : (SECTIONS.find(g => g[1].some(x => x[0] === id))?.[0] || (['spam', 'demand', 'segments', 'reduce'].includes(id) ? 'Apply' : id)).toLowerCase();
 let origin = null; document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { origin = [e.clientX || innerWidth / 2, e.clientY || innerHeight / 2]; if (a.getAttribute('href') === location.hash) scrollTo(0, 0); } });
 Object.assign(UI, { makeBench, runLab, defaults, compareTable, question, seedOf, NICK });
 const iris = $('#iris');
 function route() {
   const id = location.hash.slice(1) || 'home', t = TOPICS.find(x => x.id === id), make = () => {
     leave.forEach(f => f()); leave = []; const v = t ? topicPage(t) : id === 'project' ? PROJECT.page() : id === 'practice' ? practicePage() : id === 'learn' ? learnPage() : id === 'experiment' || id === 'labs' ? experimentPage() : id === 'apply' ? groupPage('Apply', '#FF6F66') : id === 'shopsense' ? shopPage() : window.PAGES[id] ? PAGES[id]() : homePage();
-    $('#view').replaceChildren(v.page); document.title = v.title === 'Machine Learning' ? 'Machine Learning, MATH 461' : v.title + ', Machine Learning'; document.body.dataset.page = t ? 'topic' : v.title === 'Machine Learning' ? 'home' : id; document.body.style.setProperty('--page', v.color); $$('.bar a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tabOf(id === 'labs' ? 'experiment' : id))); scrollTo(0, 0); v.ready(); return v;
+    $('#view').replaceChildren(v.page); document.title = v.title === 'Machine Learning' ? 'Machine Learning, MATH 461' : v.title + ', Machine Learning'; document.body.dataset.page = t ? 'topic' : v.title === 'Machine Learning' ? 'home' : id; document.body.style.setProperty('--page', v.color); $$('.bar a').forEach(a => a.getAttribute('href') === '#' + tabOf(id === 'labs' ? 'experiment' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); v.ready(); return v;
   };
   const o = origin; origin = null; if (!o || calm.matches || !iris.animate) { make(); if (o) $('#view').focus({ preventScroll: true }); return; }
   iris.style.background = CARDS.find(c => c.id === id)?.color || ({ home: '#FFC7DD', learn: '#FFE04A', experiment: '#7FE0D0', apply: '#FF6F66', project: '#FF6F66' })[id] || '#FFFFFF'; iris.hidden = false; const at = `at ${o[0]}px ${o[1]}px`;
